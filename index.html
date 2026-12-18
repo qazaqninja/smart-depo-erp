@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Depo ERP</title>
+<meta name="claude:search" content="Smart Depo ERP — учётная система в браузере: справочники контрагентов, проектов, конструктивов и статей затрат, паспорт проекта, заявки на финансирование с контролем бюджета, тендерный расчёт, себестоимость, реестры договоров и платежей. Слева меню разделов, справа таблицы и карточки записей с общими данными для команды. Похоже на лёгкую 1С или мини-ERP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#4f5b55,#9fb7aa);--mist:light-dark(#eafaf2,#0c1f16);--line:light-dark(#dfe9e3,#1b3326);--bd:light-dark(#b9cdc1,#2c4a3a);--fld:light-dark(#fff,#0a1a12);--sel:light-dark(#c8f0db,#143a27);--g:#00a862;--gi:#03140b;--bad:light-dark(#c3261b,#ff8174);--okb:light-dark(#d4f5e3,#0f3a25);--wnb:light-dark(#fff0bf,#3b3008);--bdb:light-dark(#ffdcd7,#4a1712);--gut:clamp(16px,3vw,36px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+aside{background:var(--mist);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;overflow:auto;padding:12px 10px 40px}
+.brand{font:500 24px/1.1 "Space Grotesk",Inter,sans-serif;padding:10px 12px 14px}
+.brand span{color:var(--g)}
+aside a{display:flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;text-decoration:none}
+aside a:hover{background:var(--line)}
+aside a[aria-current=page]{background:var(--sel);font-weight:600}
+summary{cursor:pointer;padding:14px 12px 6px;color:var(--mut);font-weight:600;font-size:14px}
+main{padding:0 var(--gut) 72px}
+#top{display:flex;align-items:center;gap:12px;min-height:56px;margin:0 calc(-1*var(--gut)) 24px;padding:0 var(--gut);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+#crumb{flex:1;color:var(--mut);font-size:14px}
+#menuBtn,#scrim{display:none}
+#status{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--wnb)}
+#status:empty{display:none}
+h1{font:600 clamp(32px,4vw,46px)/1.05 Inter,sans-serif;letter-spacing:-.015em;margin:0 0 10px}
+h2{font:600 22px/1.2 Inter,sans-serif;margin:36px 0 14px}
+h3{font-size:17px;margin:20px 0 8px}
+.hint{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 18px}
+.grow{flex:1 1 220px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.tools label{min-width:200px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--fld);color:var(--ink);width:100%}
+textarea{resize:vertical}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--g)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px;align-self:end}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--g);border-color:var(--g);color:var(--gi);font-weight:600}
+button.danger{color:var(--bad)}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:600;font-size:17px;padding:0;margin:0 0 10px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 16px}
+.wide{grid-column:1/-1}
+.tbl{overflow-x:auto;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:14px;vertical-align:bottom}
+th.c{text-align:center}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td input{min-width:150px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr[data-id]{cursor:pointer;scroll-margin-top:72px}
+tbody tr[data-id]:hover,tbody tr[aria-selected=true]{background:var(--mist)}
+tfoot td{font-weight:600;border-bottom:0}
+.grid td:first-child{white-space:nowrap}
+.neg{color:var(--bad)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;background:var(--line)}
+.ok{background:var(--okb)}.wn{background:var(--wnb)}.bd{background:var(--bdb)}
+.band{background:var(--g);color:var(--gi);margin:0 calc(-1*var(--gut)) 8px;padding:28px var(--gut);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 32px}
+.hero{background:var(--g);color:var(--gi);border-radius:12px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px 24px;margin:0 0 8px}
+.hero.no{background:light-dark(#ffb4a8,#5a1a12);color:var(--ink)}
+.band small,.hero small{display:block;font-size:14px}
+.fig{font:500 clamp(26px,3.4vw,40px)/1.08 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0}
+.band .main{grid-column:1/-1}.main .fig{font-size:clamp(36px,5vw,52px)}
+.fig.t{font:600 20px/1.25 Inter,sans-serif}
+.meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 24px;margin:0 0 24px}
+.meta dt{font-size:13px;color:var(--mut)}.meta dd{margin:0}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;margin:0;padding:0 0 8px}
+.res dt{color:var(--mut)}.res dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.bars{display:grid;gap:12px;margin:0 0 20px}
+.bar{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:4px 16px;align-items:center}
+.tr{display:flex;align-items:center;gap:8px;min-height:18px}
+.tr i{flex:none;height:12px;border-radius:3px;background:var(--g)}
+.tr i.f{background:var(--ink)}
+.tr em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{padding:36px 24px;text-align:center;background:var(--mist);border-radius:12px;margin:0 0 20px}
+.empty p{margin:0 0 14px}
+dialog{border:0;border-radius:14px;padding:0;width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(3 20 11/.5)}
+#df{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+#df .body{overflow:auto;padding:20px}
+#df h2{margin:0 0 4px}
+.calcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 16px;margin-top:16px;padding:14px;background:var(--mist);border-radius:10px}
+.calcs span{display:block;font-size:13px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px;border-top:1px solid var(--line)}
+.acts .sp{flex:1}
+.err{color:var(--bad);margin:12px 0 0}
+.err:empty{display:none}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 6px 6px 16px;border-radius:10px;display:flex;align-items:center;gap:12px;z-index:50;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+.ro .w{display:none}
+#view:focus{outline:none}
+[aria-invalid=true]{border-color:var(--bad);outline-color:var(--bad)}
+@media(pointer:coarse){aside a{min-height:44px}}
+@media(max-width:1100px){.tcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+#app{grid-template-columns:minmax(0,1fr)}
+aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;transform:translateX(-105%);transition:transform .2s}
+.nav-open aside{transform:none}
+.nav-open #scrim{display:block;position:fixed;inset:0;background:rgb(3 20 11/.4);z-index:25}
+#menuBtn{display:inline-block}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:10.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:10em;margin-inline-start:-10.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app">
+<aside id="nav">
+  <div class="brand">Smart Depo <span>ERP</span></div>
+  <a href="#svodka">Сводка</a>
+  <details open><summary>Справочники</summary>
+    <a href="#kontragenty">Контрагенты</a>
+    <a href="#proekty">Проекты</a>
+    <a href="#platelshchiki">Плательщики</a>
+    <a href="#konstruktivy">Конструктивы</a>
+    <a href="#stati-zatrat">Статьи затрат</a>
+    <a href="#stati-raskhodov">Статьи расходов</a>
+    <a href="#tipy-dogovorov">Типы договоров</a>
+    <a href="#tipy-proektov">Типы проектов</a>
+    <a href="#statusy">Статусы проекта</a>
+    <a href="#otvetstvennye">Ответственные лица</a>
+    <a href="#menedzhery">Аккаунт-менеджеры</a>
+    <a href="#kategorii">Категории тендеров</a>
+  </details>
+  <details open><summary>Документы</summary>
+    <a href="#pasport">Паспорт проекта</a>
+    <a href="#zayavki">Заявки на финансирование</a>
+    <a href="#tendery">Тендерные расчёты</a>
+  </details>
+  <details open><summary>Учёт</summary>
+    <a href="#smeta">Себестоимость</a>
+    <a href="#etapy">Этапы проектов</a>
+    <a href="#dogovory">Реестр договоров</a>
+    <a href="#platezhi">Реестр платежей</a>
+  </details>
+</aside>
+<div id="scrim"></div>
+<main>
+  <header id="top">
+    <button type="button" id="menuBtn" aria-controls="nav">Меню</button>
+    <div id="crumb"></div>
+    <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>
+  </header>
+  <div id="status" role="status"></div>
+  <section id="view"><p class="hint">Загрузка…</p></section>
+</main>
+</div>
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="df" novalidate>
+    <div class="body">
+      <h2 id="dt"></h2>
+      <p id="dsub" class="hint"></p>
+      <fieldset id="dfs"><div id="dfields" class="fg"></div></fieldset>
+      <div id="dcalc"></div>
+      <p id="derr" class="err" role="alert"></p>
+    </div>
+    <div class="acts">
+      <button type="button" id="ddel" class="danger w">Удалить</button>
+      <span class="sp"></span>
+      <button type="button" id="dcancel">Закрыть</button>
+      <button type="submit" id="dsave" class="primary w">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="calc.js"></script>
+<script src="demo.js"></script>
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const view = $('#view');
+const { N, has } = Calc;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const nf = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+const money = v => has(v) && isFinite(v) ? nf.format(Math.round(+v)) : '';
+const mz = v => v ? money(v) : '–';
+const pct = v => has(v) && isFinite(v) ? (v * 100).toFixed(1).replace('.', ',') + '%' : '';
+const dt = v => v ? String(v).split('-').reverse().join('.') : '';
+const signed = v => v == null ? '' : (v > 0 ? '+' : '') + v;
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const sumBy = (a, k, keep = () => true) => a.reduce((s, r) => s + (keep(r) ? N(r[k]) : 0), 0);
+const strip = r => { if (!r) return null; const { id, ...rest } = r; return rest; };
+
+// ---------- Сущности: поля, справочники, вычисляемые колонки ----------
+const T = (k, l, o = {}) => ({ k, l, ...o });
+const R = (k, l, ref, o = {}) => T(k, l, { type: 'ref', ref, ...o });
+const basic = [T('code', 'Код'), T('name', 'Наименование', { req: 1 })];
+const org = [...basic, T('bin', 'БИН'), T('details', 'Реквизиты', { type: 'area' }), T('contacts', 'Контакты')];
+const D = {}, IDX = {}, ORD = {};
+const projCost = id => Calc.smetaSum(D.smeta, x => x.project === id);
+const dogPaid = id => sumBy(D.requests, 'paid_amount', x => x.dog === id);
+const ENT = {
+  kontr: { t: 'Контрагенты', one: 'Контрагент', f: org },
+  payers: { t: 'Плательщики', one: 'Плательщик', f: org, hint: 'Юрлица, от имени которых проводятся оплаты и заключаются договоры.' },
+  kons: { t: 'Конструктивы', one: 'Конструктив', f: basic, hint: 'Группы оборудования, по которым ведётся себестоимость и контроль бюджета.' },
+  zat: { t: 'Статьи затрат', one: 'Статья затрат', f: basic },
+  rash: { t: 'Статьи расходов', one: 'Статья расходов', f: basic },
+  tdog: { t: 'Типы договоров', one: 'Тип договора', f: basic },
+  tproj: { t: 'Типы проектов', one: 'Тип проекта', f: basic },
+  stat: { t: 'Статусы проекта', one: 'Статус', f: basic, hint: 'Порядок по коду задаёт этапы жизненного цикла проекта в паспорте.' },
+  people: { t: 'Ответственные лица', one: 'Сотрудник', f: [T('code', 'Код'), T('name', 'ФИО', { req: 1 }), T('position', 'Должность'), T('contacts', 'Контакты')] },
+  am: { t: 'Аккаунт-менеджеры', one: 'Менеджер', f: basic },
+  tcat: { t: 'Категории тендеров', one: 'Категория', hint: 'Пороги рентабельности для тендерного расчёта.', f: [T('name', 'Категория', { req: 1 }), T('descr', 'Описание', { type: 'area' }), T('plan', 'Плановая рентабельность', { type: 'pct' }), T('min', 'Минимальная рентабельность', { type: 'pct' }), T('approver', 'Кто согласует снижение ниже плановой')] },
+  projects: { t: 'Проекты', one: 'Проект', hint: 'Справочник и реестр проектов. Себестоимость и прибыль считаются по разделу «Себестоимость».', f: [
+    T('code', 'Код'), T('name', 'Наименование', { req: 1 }), R('status', 'Статус', 'stat'), R('type', 'Тип проекта', 'tproj'),
+    R('customer', 'Заказчик', 'kontr'), R('executor', 'Исполнитель', 'payers', { list: 0 }), R('manager', 'Аккаунт-менеджер', 'am'),
+    R('contract', 'Договор', 'dogs', { list: 0 }), T('subject', 'Предмет', { type: 'area', list: 0 }), T('amount', 'Сумма контракта', { type: 'money', sum: 1 }),
+    T('cost_plan', 'Себестоимость, план', { type: 'money', sum: 1, calc: r => projCost(r.id).plan }),
+    T('cost_fact', 'Себестоимость, факт', { type: 'money', sum: 1, calc: r => projCost(r.id).fact }),
+    T('profit', 'Прибыль, план', { type: 'money', sum: 1, neg: 1, calc: r => N(r.amount) - projCost(r.id).plan }),
+    T('paid', 'Оплачено по заявкам', { type: 'money', sum: 1, list: 0, calc: r => sumBy(D.requests, 'paid_amount', x => x.project === r.id) }),
+  ] },
+  dogs: { t: 'Реестр договоров', one: 'Договор', hint: 'Оплачено — сумма оплат по заявкам, привязанным к договору.', f: [
+    T('code', 'Код'), R('type', 'Тип договора', 'tdog'), T('number', '№ договора', { req: 1 }), T('date', 'Дата', { type: 'date' }),
+    R('project', 'Проект', 'projects'), R('side1', 'Сторона 1', 'payers'), R('side2', 'Сторона 2', 'kontr'), T('subject', 'Предмет', { type: 'area', list: 0 }),
+    T('amount', 'Сумма', { type: 'money', sum: 1 }),
+    T('paid', 'Оплачено', { type: 'money', sum: 1, calc: r => dogPaid(r.id) }),
+    T('rest', 'Остаток', { type: 'money', sum: 1, neg: 1, calc: r => N(r.amount) - dogPaid(r.id) }),
+  ] },
+  smeta: { t: 'Себестоимость', one: 'Строка себестоимости', hint: 'План и факт по проекту: конструктив × статья затрат. Сумма = количество × цена, отклонение = факт − план.', f: [
+    R('project', 'Проект', 'projects', { req: 1 }), R('kons', 'Конструктив', 'kons', { req: 1 }), R('zat', 'Статья затрат', 'zat', { req: 1 }),
+    T('defect', 'Дефектный акт', { list: 0 }), T('item', 'Наименование', { req: 1 }), T('unit', 'Ед. изм.', { list: 0 }), T('note', 'Примечание', { type: 'area', list: 0 }),
+    T('plan_qty', 'План, кол-во', { type: 'num' }), T('plan_price', 'План, цена', { type: 'money' }),
+    T('plan_sum', 'План, сумма', { type: 'money', sum: 1, calc: r => Calc.smetaLine(r).plan }),
+    T('fact_qty', 'Факт, кол-во', { type: 'num' }), T('fact_price', 'Факт, цена', { type: 'money' }),
+    T('fact_sum', 'Факт, сумма', { type: 'money', sum: 1, calc: r => Calc.smetaLine(r).fact }),
+    T('dev', 'Отклонение', { type: 'money', sum: 1, pos: 1, calc: r => Calc.smetaLine(r).dev }),
+  ] },
+  stages: { t: 'Этапы проектов', one: 'Этап проекта', hint: 'Даты этапов жизненного цикла. Отклонение = факт − план, в днях. Даты можно править и в паспорте проекта.', uniq: [{ k: ['project', 'stage'], msg: 'Такой этап у этого проекта уже есть.' }], f: [
+    R('project', 'Проект', 'projects', { req: 1 }), R('stage', 'Этап', 'stat', { req: 1 }), T('plan', 'План', { type: 'date' }), T('fact', 'Факт', { type: 'date' }),
+    T('dev', 'Отклонение, дн.', { type: 'num', pos: 1, calc: r => Calc.days(r.plan, r.fact) }),
+  ] },
+  requests: { t: 'Заявки', one: 'Заявка на финансирование', uniq: [{ k: ['number'], msg: 'Заявка с таким номером уже есть.' }], f: [
+    T('number', '№ заявки', { req: 1 }), T('date', 'Дата заявки', { type: 'date' }), R('payer', 'Плательщик', 'payers'), R('project', 'Проект', 'projects', { req: 1 }),
+    R('kons', 'Конструктив', 'kons'), R('zat', 'Статья затрат', 'zat'), R('rash', 'Статья расходов', 'rash'), R('recipient', 'Получатель', 'kontr'),
+    R('dog_type', 'Тип договора', 'tdog'), R('dog', 'Договор', 'dogs'), T('invoice', 'Счёт на оплату'),
+    T('amount', 'Сумма к оплате', { type: 'money', req: 1, sum: 1 }), T('vat', 'В т. ч. НДС', { type: 'money', sum: 1 }), T('need_date', 'Оплатить до', { type: 'date' }),
+    T('purpose', 'Назначение платежа', { type: 'area' }), R('initiator', 'Инициатор', 'people'),
+    T('paid_amount', 'Сумма оплаты', { type: 'money', sum: 1, sec: 'Оплата' }), T('pay_date', 'Дата оплаты', { type: 'date' }), T('pp', 'Платёжное поручение'),
+    T('status', 'Статус оплаты', { badge: 1, calc: r => Calc.request(r).status }),
+    T('pct', '% оплаты', { type: 'pct', calc: r => Calc.request(r).pct }),
+    T('rest', 'Остаток к оплате', { type: 'money', sum: 1, calc: r => Calc.request(r).rest }),
+    T('budget', 'Бюджет', { badge: 1, calc: r => { if (!(r.project && r.kons && r.zat)) return ''; const b = Calc.budget(D, r); return b.ok == null ? '' : b.ok ? 'В пределах' : 'Превышение ' + money(b.over); } }),
+  ] },
+  tenders: { t: 'Тендерные расчёты', one: 'Тендерный расчёт', f: [
+    T('name', 'Номер / название тендера', { req: 1 }), R('customer', 'Заказчик', 'kontr'), T('subject', 'Предмет закупки'), R('category', 'Категория (пороги)', 'tcat'),
+    R('responsible', 'Ответственный за расчёт', 'people'), T('calc_date', 'Дата расчёта', { type: 'date' }), T('submit_date', 'Дата подачи заявки', { type: 'date' }), T('currency', 'Валюта'),
+    T('result', 'Результат', { type: 'sel', badge: 1, opts: ['Готовится', 'Подана', 'Выиграли', 'Проиграли', 'Отказались'] }),
+    T('nmck', 'НМЦК (из документации)', { type: 'money' }), T('with_vat', 'НМЦК указана с НДС', { type: 'bool' }), T('vat', 'Ставка НДС, %', { type: 'pct' }),
+    T('materials', 'Материалы и запчасти', { type: 'money' }), T('payroll', 'ФОТ с налогами', { type: 'money' }), T('machinery', 'Спецтехника и транспорт', { type: 'money' }),
+    T('subcontract', 'Субподряд', { type: 'money' }), T('overhead', 'Накладные расходы', { type: 'money' }), T('guarantee', 'Обеспечение заявки / контракта', { type: 'money' }),
+    T('other', 'Прочие прямые расходы', { type: 'money' }), T('risk', 'Резерв на риски, % от расходов', { type: 'pct' }),
+    T('discount', 'Планируемое снижение цены, %', { type: 'pct' }), T('approved', 'Согласовано (ФИО, дата)'),
+  ] },
+};
+const COLS = Object.keys(ENT);
+for (const c of COLS) { D[c] = []; IDX[c] = new Map(); }
+const F = (e, k) => ENT[e].f.find(f => f.k === k);
+const byId = (c, id) => IDX[c].get(id);
+const lbl = (c, r) => !r ? '' : c === 'dogs' ? r.number || '' : c === 'smeta' ? r.item || '' : c === 'requests' ? '№ ' + (r.number || '') : r.name || r.code || '';
+const refLbl = (c, id) => !id ? '' : byId(c, id) ? lbl(c, byId(c, id)) : lost.has(c) ? '(не загружено)' : '(удалено)';
+const sorted = c => [...D[c]].sort(Calc.byOrder);
+const ord = (c, id) => { if (!ORD[c]) ORD[c] = new Map(sorted(c).map((r, i) => [r.id, i])); return ORD[c].get(id) ?? 1e9; };
+const cmp = (a, b) => { for (let i = 0; i < a.length; i++) { const x = a[i], y = b[i]; const r = typeof x === 'number' && typeof y === 'number' ? x - y : String(x ?? '').localeCompare(String(y ?? ''), 'ru', { numeric: true }); if (r) return r; } return 0; };
+const KEY = {
+  smeta: r => [ord('projects', r.project), ord('kons', r.kons), ord('zat', r.zat), r.item],
+  stages: r => [ord('projects', r.project), ord('stat', r.stage)],
+  requests: r => [r.number],
+  tenders: r => [r.calc_date || '', r.name],
+};
+const rowsOf = c => { const k = KEY[c] || (r => [r.code || '', lbl(c, r)]); return [...D[c]].sort((a, b) => cmp(k(a), k(b))); };
+
+// ---------- Отображение значений ----------
+const NUMT = { num: 1, money: 1, pct: 1 };
+const val = (f, r) => f.calc ? f.calc(r) : r[f.k];
+function txt(f, r) {
+  const v = val(f, r);
+  switch (f.type) {
+    case 'ref': return refLbl(f.ref, v);
+    case 'money': return f.calc && !v ? '–' : money(v);
+    case 'num': return has(v) && isFinite(v) ? nf2.format(v) : '';
+    case 'pct': return pct(v);
+    case 'date': return dt(v);
+    case 'bool': return v ? 'Да' : 'Нет';
+    default: return String(v ?? '');
+  }
+}
+const tone = s => /^(Оплачено|В пределах|Зелёная|Участвовать|Выиграли)/.test(s) ? 'ok' : /^(Частично|Жёлтая|Подана|Готовится)/.test(s) ? 'wn' : /^(Превыш|Красная|Не участвовать|Просрочено|Проиграли)/.test(s) ? 'bd' : '';
+const badge = s => s ? `<span class="badge ${tone(s)}">${esc(s)}</span>` : '';
+const bad = (f, v) => (f.neg && v < 0) || (f.pos && v > 0);
+const cell = (f, r) => { const v = val(f, r), c = [NUMT[f.type] && 'n', bad(f, v) && 'neg'].filter(Boolean).join(' '); return `<td${c ? ` class="${c}"` : ''}>${f.badge ? badge(txt(f, r)) : esc(txt(f, r))}</td>`; };
+function table(fields, rows, o = {}) {
+  const sums = fields.map(f => f.sum ? rows.reduce((s, r) => s + N(val(f, r)), 0) : null);
+  const foot = o.foot !== false && rows.length > 1 && sums.some(s => s != null)
+    ? `<tfoot><tr>${fields.map((f, i) => i === 0 ? `<td>Итого: ${rows.length}</td>` : sums[i] == null ? '<td></td>' : `<td class="n${bad(f, sums[i]) ? ' neg' : ''}">${money(sums[i])}</td>`).join('')}</tr></tfoot>` : '';
+  const tr = r => o.fixed ? '<tr>' : `<tr data-id="${esc(r.id)}" tabindex="0"${r.id === o.sel ? ' aria-selected="true"' : ''}>`;
+  return `<table class="${o.cls ?? 'stack'}"${o.e ? ` data-e="${o.e}"` : ''}${o.act ? ` data-act="${o.act}"` : ''}><thead><tr>${fields.map(f => `<th${NUMT[f.type] ? ' class="n"' : ''}>${esc(f.l)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => tr(r) + fields.map(f => cell(f, r)).join('') + '</tr>').join('')}</tbody>${foot}</table>`;
+}
+const empty = (msg, btn = '') => `<div class="empty"><p>${msg}</p>${btn}</div>`;
+const loading = '<p class="hint">Загрузка данных…</p>';
+const noData = () => empty('Данные недоступны в этом просмотре: общая база не подключена.');
+const lostMsg = cs => cs.some(c => lost.has(c)) && empty('Часть данных не загрузилась (' + cs.filter(c => lost.has(c)).map(c => ENT[c].t).join(', ') + '). Обновите страницу позже.');
+function put(el, html) {
+  if (!el) return;
+  const a = document.activeElement;
+  if (a && el.contains(a) && a.matches('input,select,textarea')) { el.dataset.stale = 1; return; }
+  const row = a && el.contains(a) ? a.dataset.id : null;
+  delete el.dataset.stale; el.innerHTML = html;
+  if (row) el.querySelector(`tr[data-id="${CSS.escape(row)}"]`)?.focus({ preventScroll: true });
+}
+
+// ---------- Поля форм ----------
+const opts = (c, v) => sorted(c).map(r => `<option value="${esc(r.id)}"${r.id === v ? ' selected' : ''}>${esc(lbl(c, r))}</option>`).join('') + (v && !byId(c, v) ? `<option value="${esc(v)}" selected>(удалено)</option>` : '');
+const nfIn = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 20 });
+const toInput = (f, v) => !has(v) ? '' : NUMT[f.type] ? (isFinite(v) ? nfIn.format(f.type === 'pct' ? +(v * 100).toFixed(6) : +v) : '') : v;
+const parseNum = t => { t = String(t).replace(/\s/g, '').replace(',', '.'); return t === '' ? '' : isFinite(t) ? +t : undefined; };
+// undefined = введено не число: поле подсвечивается, значение не сохраняется
+function fromInput(f, el) {
+  if (f.type === 'bool') return el.checked;
+  if (!NUMT[f.type]) return el.value.trim();
+  const n = parseNum(el.value);
+  el.setAttribute('aria-invalid', n === undefined);
+  return n === '' || n === undefined ? n : f.type === 'pct' ? n / 100 : n;
+}
+function input(f, v, p) {
+  const a = `id="${p}${f.k}" name="${f.k}"`;
+  if (f.type === 'ref') return `<select ${a}><option value=""></option>${opts(f.ref, v)}</select>`;
+  if (f.type === 'sel') return `<select ${a}><option value=""></option>${f.opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  if (f.type === 'area') return `<textarea ${a} rows="3">${esc(v)}</textarea>`;
+  if (f.type === 'bool') return `<input type="checkbox" ${a}${v ? ' checked' : ''}>`;
+  if (f.type === 'date') return `<input type="date" ${a} value="${esc(v)}">`;
+  if (NUMT[f.type]) return `<input type="text" inputmode="decimal" autocomplete="off" ${a} value="${esc(toInput(f, v))}">`;
+  return `<input type="text" ${a} value="${esc(v)}" autocomplete="off">`;
+}
+const field = (f, v, p = 'f-') => f.type === 'bool' ? `<label class="chk">${input(f, v, p)} ${esc(f.l)}</label>` : `<label${f.type === 'area' ? ' class="wide"' : ''}>${esc(f.l)}${f.req ? ' *' : ''}${input(f, v, p)}</label>`;
+function setInput(f, el, v) {
+  if (f.type === 'bool') el.checked = !!v;
+  else if (f.type === 'ref') el.innerHTML = '<option value=""></option>' + opts(f.ref, v);
+  else { el.value = toInput(f, v) ?? ''; el.removeAttribute('aria-invalid'); }
+}
+
+// ---------- База данных ----------
+let db = null, ro = false, ready = false, cur = '', offline = false;
+const live = new Set(), got = new Set(), dead = new Set(), seen = new Set(), lost = new Set();
+let onReady = () => {};
+const setStatus = m => { $('#status').textContent = m; };
+const roMsg = () => ro && db ? 'Только просмотр: у вас нет прав на изменение данных.' : '';
+async function connect() {
+  setStatus('Подключение к базе…');
+  db = (await window.claude?.use?.('db')) ?? null;
+  if (!db) { // ponytail: без входа в claude.ai база недоступна — показываем снимок данных из demo.js, только просмотр
+    ro = ready = true; document.body.classList.add('ro');
+    const demo = window.DEMO?.data;
+    if (demo) for (const c of COLS) { D[c] = demo[c] || []; IDX[c] = new Map(D[c].map(r => [r.id, r])); ORD[c] = null; }
+    offline = !demo;
+    setStatus(demo ? `Демо-версия, только просмотр: данные на ${window.DEMO.at}.` + (window.claude ? ' Чтобы вносить изменения, войдите в claude.ai.' : '')
+      : 'Общая база данных недоступна в этом просмотре. Откройте приложение в claude.ai, войдя в свою учётную запись.');
+    onReady(); return render();
+  }
+  const user = await window.claude.use('user');
+  if ((await user?.can?.('data.write')) === false) { ro = true; document.body.classList.add('ro'); }
+  const timer = setTimeout(() => { if (!dead.size) setStatus('База пока не отвечает — данные могут быть неполными или устаревшими.'); }, 10000);
+  const arrived = c => { got.add(c); if (!ready && got.size === COLS.length) { ready = true; onReady(); } };
+  for (const c of COLS) db.collection(c).onSnapshot(s => {
+    D[c] = s.docs.map(d => ({ ...d.data(), id: d.id }));
+    IDX[c] = new Map(D[c].map(r => [r.id, r])); ORD[c] = null;
+    seen.add(c); arrived(c);
+    if (!s.metadata.fromCache) { live.add(c); if (live.size + dead.size === COLS.length) { clearTimeout(timer); if (!dead.size) setStatus(roMsg()); } }
+    render();
+  }, er => {
+    dead.add(c); if (!seen.has(c)) lost.add(c); arrived(c);
+    setStatus(`Связь с базой прервана (${er?.code || 'ошибка'}): раздел «${ENT[c].t}» может быть пуст или устарел. Обновите страницу позже.`);
+    render();
+  });
+}
+const chain = {};
+let lastErr = '';
+// kind: 'set' | 'update' | 'delete'. Возвращает true при успехе; текст ошибки — в lastErr
+function write(path, op, kind = 'set') {
+  if (!db || ro) { lastErr = db ? 'нет прав на изменение данных' : 'общая база недоступна'; toast('Не сохранено: ' + lastErr); return Promise.resolve(false); }
+  const run = async retry => {
+    try { await op(db.doc(path)); return true; }
+    catch (er) {
+      if (retry && er?.code === 'unavailable') { await new Promise(r => setTimeout(r, 400 + Math.random() * 800)); return run(false); }
+      await fail(er, kind, path); return false;
+    }
+  };
+  return (chain[path] = (chain[path] || Promise.resolve()).then(() => run(true)));
+}
+async function fail(er, kind, path) {
+  const c = er?.code;
+  const gone = c === 'invalid_argument' && kind === 'update' && !(await db.doc(path).get().catch(() => null))?.exists;
+  if (gone) lastErr = 'запись не найдена — возможно, её удалил другой пользователь';
+  else if (c === 'invalid_argument') { ro = true; document.body.classList.add('ro'); setStatus(roMsg()); lastErr = 'нет прав на изменение данных'; }
+  else lastErr = c === 'quota_exceeded' ? 'база заполнена — удалите лишние записи' : 'нет связи с базой, попробуйте ещё раз';
+  toast('Не сохранено: ' + lastErr);
+}
+// ponytail: правка поля пишет документ после паузы 0,6 с — одна запись на серию нажатий
+const pend = {}, tmr = {}, infl = {};
+const flush = p => {
+  clearTimeout(tmr[p]); const f = pend[p]; delete pend[p]; if (!f) return;
+  infl[p] = { ...infl[p], ...f };
+  write(p, d => d.update(f), 'update').then(() => {
+    for (const k in f) if (infl[p] && infl[p][k] === f[k]) delete infl[p][k];
+    if (infl[p] && !Object.keys(infl[p]).length) delete infl[p];
+    render();
+  });
+};
+const patch = (p, fields) => { pend[p] = { ...pend[p], ...fields }; clearTimeout(tmr[p]); tmr[p] = setTimeout(() => flush(p), 600); };
+addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(pend).forEach(flush); });
+
+// ---------- Уведомление с отменой ----------
+let undoFn = null, toastT = 0;
+function toast(msg, undo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (undo ? '<button type="button" id="undo">Отменить</button>' : '');
+  undoFn = undo || null; t.hidden = false;
+  arm();
+}
+const arm = () => { clearTimeout(toastT); if (!$('#toast').matches(':hover,:focus-within')) toastT = setTimeout(() => { $('#toast').hidden = true; }, 10000); };
+for (const [ev, f] of [['mouseenter', () => clearTimeout(toastT)], ['focusin', () => clearTimeout(toastT)], ['mouseleave', arm], ['focusout', () => setTimeout(arm)]]) $('#toast').addEventListener(ev, f);
+$('#toast').addEventListener('click', e => { if (e.target.id === 'undo' && undoFn) { const f = undoFn; undoFn = null; $('#toast').hidden = true; f(); } });
+
+// ---------- Карточка записи (диалог) ----------
+const dEl = $('#dlg');
+let dlg = null;
+const next = (e, k) => String(Math.max(0, ...D[e].map(r => parseInt(r[k]) || 0)) + 1).padStart(3, '0');
+function defaults(e) {
+  const d = {};
+  if (F(e, 'code')) d.code = next(e, 'code');
+  if (e === 'requests') Object.assign(d, { number: next(e, 'number'), date: today() });
+  if (F(e, 'project') && st.pf) d.project = st.pf;
+  return d;
+}
+function openDlg(e, id, draft, isNew, orig) {
+  if (!ready) return toast('Данные ещё загружаются…');
+  if (!id && lost.has(e)) return toast(`Раздел «${ENT[e].t}» сейчас недоступен — обновите страницу позже`);
+  const def = ENT[e], r = id && byId(e, id);
+  if (id && !r && !draft) return toast('Запись не найдена — возможно, её удалили');
+  isNew = isNew ?? !r;
+  id = id || db?.collection(e).doc().id;
+  if (!id) return toast('Общая база недоступна');
+  dlg = { e, id, isNew, draft: draft || (r ? strip(r) : defaults(e)), orig: orig || strip(r) || {}, bad: new Set(), confirm: 0 };
+  $('#dt').textContent = isNew ? 'Новая запись' : lbl(e, r) || def.one;
+  $('#dsub').textContent = def.one + (ro ? ' · только просмотр' : '');
+  $('#dfs').disabled = ro;
+  $('#dfields').innerHTML = def.f.filter(f => !f.calc).map(f => (f.sec ? `<h3 class="wide">${esc(f.sec)}</h3>` : '') + field(f, dlg.draft[f.k])).join('');
+  $('#ddel').hidden = isNew; $('#ddel').textContent = 'Удалить'; $('#derr').textContent = ''; $('#dsave').disabled = false;
+  dcalc();
+  if (!dEl.open) dEl.showModal();
+}
+function budgetBox(r) {
+  if (!(r.project && r.kons && r.zat)) return '<div class="calcs"><div class="wide">Выберите проект, конструктив и статью затрат — здесь появится контроль бюджета.</div></div>';
+  const b = Calc.budget(D, r);
+  const verdict = !N(r.amount) ? 'Укажите сумму к оплате' : b.ok == null ? 'Заявка оплачена — проверка не нужна' : badge(b.ok ? 'В пределах доступного бюджета' : `Превышает доступный бюджет на ${money(b.over)} ₸`);
+  return `<div class="calcs"><div class="wide"><span>Контроль бюджета</span>${esc([refLbl('projects', r.project), refLbl('kons', r.kons), refLbl('zat', r.zat)].join(' · '))}</div>
+    <div><span>План по себестоимости</span>${money(b.plan)}</div><div><span>Факт</span>${money(b.fact)}</div><div><span>Остаток (план − факт)</span>${money(b.rest)}</div>
+    <div><span>Неоплаченные другие заявки по этой статье</span>${money(b.others)}</div><div><span>Доступно</span>${money(b.avail)}</div><div><span>К оплате по этой заявке</span>${money(b.need)}</div>
+    <div class="wide">${verdict}</div></div>`;
+}
+function dcalc() {
+  const { e, draft, id } = dlg, r = { ...draft, id };
+  const cs = ENT[e].f.filter(f => f.calc && f.k !== 'budget');
+  $('#dcalc').innerHTML = (cs.length ? `<div class="calcs">${cs.map(f => `<div><span>${esc(f.l)}</span>${f.badge ? badge(txt(f, r)) : esc(txt(f, r)) || '–'}</div>`).join('')}</div>` : '') + (e === 'requests' ? budgetBox(r) : '');
+}
+function usage(e, id) {
+  const out = [];
+  for (const c of COLS) {
+    const fs = ENT[c].f.filter(f => f.ref === e); if (!fs.length) continue;
+    const n = D[c].filter(r => fs.some(f => r[f.k] === id)).length;
+    if (n) out.push(`${ENT[c].t} — ${n}`);
+  }
+  return out.join(', ');
+}
+$('#df').addEventListener('input', e => {
+  const f = dlg && F(dlg.e, e.target.name); if (!f) return;
+  const v = fromInput(f, e.target);
+  if (v === undefined) dlg.bad.add(f.k); else { dlg.bad.delete(f.k); dlg.draft[f.k] = v; }
+  dlg.confirm = 0; $('#ddel').textContent = 'Удалить'; dcalc();
+});
+$('#df').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!dlg || ro || dlg.busy) return;
+  const d0 = dlg, { e: c, id, isNew, draft, orig } = d0, def = ENT[c], body = {}, err = m => void ($('#derr').textContent = m);
+  if (d0.bad.size) return err('Проверьте числа в полях: ' + [...d0.bad].map(k => F(c, k).l).join(', '));
+  for (const f of def.f) if (!f.calc) { const v = draft[f.k]; if (f.type === 'bool') body[f.k] = !!v; else if (has(v)) body[f.k] = v; }
+  const miss = def.f.filter(f => f.req && !has(body[f.k])).map(f => f.l);
+  if (miss.length) return err('Заполните: ' + miss.join(', '));
+  for (const u of def.uniq || []) if ((isNew || u.k.some(k => (body[k] ?? '') !== (orig[k] ?? ''))) && D[c].some(r => r.id !== id && u.k.every(k => r[k] === body[k]))) return err(u.msg);
+  const path = c + '/' + id;
+  let op = d => d.set(body), undo = d => d.delete(), kind = 'set';
+  if (!isNew) { // ponytail: пишем только изменённые поля — правки коллег в других полях сохраняются
+    const ch = {}, back = {}, norm = (f, v) => f.type === 'bool' ? !!v : v ?? '';
+    for (const f of def.f) if (!f.calc) { const a = norm(f, body[f.k]), b = norm(f, orig[f.k]); if (a !== b) { ch[f.k] = a; back[f.k] = b; } }
+    if (!Object.keys(ch).length) return dEl.close();
+    op = d => d.update(ch); undo = d => d.update(back); kind = 'update';
+  }
+  const back = document.activeElement;
+  d0.busy = true; $('#dsave').disabled = $('#dfs').disabled = true;
+  const ok = await write(path, op, kind);
+  d0.busy = false;
+  if (dlg === d0) { $('#dsave').disabled = false; $('#dfs').disabled = ro; }
+  if (!ok) { if (dlg === d0) { err('Не сохранено: ' + lastErr + '. Введённые данные остались в форме.'); if (back?.isConnected && !back.matches(':disabled')) back.focus(); else $('#dcancel').focus(); } return; }
+  if (dlg === d0) dEl.close();
+  toast(isNew ? 'Запись добавлена' : 'Изменения сохранены', () => write(path, undo, isNew ? 'delete' : 'update'));
+});
+$('#ddel').addEventListener('click', async () => {
+  if (!dlg || dlg.busy) return;
+  const d0 = dlg, { e, id } = d0, used = usage(e, id);
+  if (COLS.some(c => lost.has(c) && ENT[c].f.some(f => f.ref === e))) return void ($('#derr').textContent = 'Нельзя проверить, где используется запись: часть данных не загрузилась. Обновите страницу позже.');
+  if (used) return void ($('#derr').textContent = `Нельзя удалить: запись используется (${used}). Сначала измените эти записи.`);
+  if (!d0.confirm) { d0.confirm = 1; $('#ddel').textContent = 'Точно удалить?'; return; }
+  const prev = strip(byId(e, id)), path = e + '/' + id;
+  d0.busy = true;
+  const ok = await write(path, d => d.delete(), 'delete');
+  d0.busy = false;
+  if (!ok) return dlg === d0 && void ($('#derr').textContent = 'Не удалено: ' + lastErr);
+  if (dlg === d0) dEl.close();
+  toast('Запись удалена', prev && (() => write(path, d => d.set(prev))));
+});
+$('#dcancel').addEventListener('click', () => dEl.close());
+dEl.addEventListener('close', () => {
+  const id = !dlg?.isNew && dlg?.id; dlg = null;
+  if (id) setTimeout(() => { const tr = view.querySelector(`tr[data-id="${CSS.escape(id)}"]`); if (tr) { tr.focus({ preventScroll: true }); tr.scrollIntoView({ block: 'nearest' }); } });
+});
+
+// ---------- Разделы ----------
+const st = { pf: '', q: {}, project: '', tender: '' };
+const V = {
+  svodka: { t: 'Сводка' },
+  pasport: { t: 'Паспорт проекта', g: 'Документы' },
+  zayavki: { e: 'requests', t: 'Заявки на финансирование', g: 'Документы', hint: 'Каждая заявка проверяется по остатку бюджета: план − факт себестоимости проекта по конструктиву и статье затрат.', cols: ['number', 'date', 'project', 'kons', 'zat', 'recipient', 'amount', 'need_date', 'budget', 'status'] },
+  tendery: { t: 'Тендерные расчёты', g: 'Документы' },
+  platezhi: { e: 'requests', t: 'Реестр платежей', g: 'Учёт', hint: 'Оплата заявок. Статус, % оплаты и остаток считаются по сумме оплаты.', cols: ['number', 'date', 'project', 'kons', 'payer', 'recipient', 'amount', 'vat', 'invoice', 'status', 'paid_amount', 'pct', 'rest', 'pay_date', 'pp', 'initiator'] },
+};
+const SPR = { kontragenty: 'kontr', proekty: 'projects', platelshchiki: 'payers', konstruktivy: 'kons', 'stati-zatrat': 'zat', 'stati-raskhodov': 'rash', 'tipy-dogovorov': 'tdog', 'tipy-proektov': 'tproj', statusy: 'stat', otvetstvennye: 'people', menedzhery: 'am', kategorii: 'tcat' };
+for (const [k, e] of Object.entries(SPR)) V[k] = { e, g: 'Справочники' };
+for (const [k, e] of Object.entries({ smeta: 'smeta', etapy: 'stages', dogovory: 'dogs' })) V[k] = { e, g: 'Учёт' };
+const title = v => v.t || ENT[v.e].t;
+const listFields = v => v.cols ? v.cols.map(k => F(v.e, k)) : ENT[v.e].f.filter(f => f.list !== 0);
+
+// Список записей (справочники и реестры)
+function mountList(v) {
+  const hint = v.hint || ENT[v.e].hint;
+  view.innerHTML = `<h1>${esc(title(v))}</h1>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}
+  <div class="tools">${F(v.e, 'project') ? '<label>Проект<select id="pf"></select></label>' : ''}<label class="grow">Поиск<input id="q" type="search" autocomplete="off" value="${esc(st.q[cur] || '')}"></label><button type="button" id="add" class="primary w">Добавить</button></div>
+  <div id="list" class="tbl"></div>`;
+}
+function updList(v) {
+  const fields = listFields(v), pf = $('#pf');
+  if (pf && pf !== document.activeElement) pf.innerHTML = '<option value="">Все проекты</option>' + opts('projects', st.pf);
+  const norm = t => String(t).toLowerCase().replace(/\s+/g, ' '), q = norm(st.q[cur] || '').trim();
+  const rows = rowsOf(v.e).filter(r => (!pf || !st.pf || r.project === st.pf) && (!q || fields.some(f => norm(txt(f, r)).includes(q))));
+  put($('#list'), !ready ? loading
+    : offline ? noData()
+    : lost.has(v.e) ? empty(`Раздел «${esc(title(v))}» сейчас недоступен — обновите страницу позже.`)
+    : !D[v.e].length ? empty(`В разделе «${esc(title(v))}» пока нет записей.`, '<button type="button" class="primary w" data-add>Добавить первую запись</button>')
+    : !rows.length ? empty('Ничего не найдено. Измените поиск или фильтр по проекту.')
+    : table(fields, rows, { e: v.e }));
+}
+
+// Сводка
+const fig = (l, a, b, f) => `<div><small>${l}, план</small><div class="fig">${f(a) || '–'}</div><small>факт ${f(b) || '–'}</small></div>`;
+V.svodka.mount = () => { view.innerHTML = '<div id="sv"></div>'; };
+V.svodka.upd = () => {
+  if (!ready) return put($('#sv'), loading);
+  if (offline) return put($('#sv'), '<h1>Сводка</h1>' + noData());
+  const lm = lostMsg(['projects', 'smeta', 'requests', 'dogs', 'stat']); if (lm) return put($('#sv'), '<h1>Сводка</h1>' + lm);
+  const pr = rowsOf('projects');
+  if (!pr.length && !D.smeta.length && !D.requests.length) return put($('#sv'), `<h1>Сводка</h1>${empty('База пока пуста. Начните со справочников: <a href="#kontragenty">Контрагенты</a>, <a href="#proekty">Проекты</a>, <a href="#konstruktivy">Конструктивы</a> — затем заполните <a href="#smeta">Себестоимость</a>.')}`);
+  const amount = sumBy(pr, 'amount'), s = Calc.smetaSum(D.smeta, () => true), profit = amount - s.plan;
+  const rq = D.requests, rqA = sumBy(rq, 'amount'), paid = sumBy(rq, 'paid_amount');
+  const h = profit >= 0 ? `Плановая прибыль по проектам — ${money(profit)} ₸` : `Плановая себестоимость выше суммы контрактов на ${money(-profit)} ₸`;
+  const due = rq.filter(r => Calc.request(r).rest > 0).sort((a, b) => cmp([a.need_date || '9'], [b.need_date || '9']));
+  const SP = [F('projects', 'name'), F('projects', 'status'), F('projects', 'customer'), F('projects', 'amount'), F('projects', 'cost_plan'), F('projects', 'cost_fact'), F('projects', 'profit'),
+    T('osv', 'Освоение', { type: 'pct', calc: r => { const c = projCost(r.id); return c.plan ? c.fact / c.plan : null; } })];
+  const DU = [F('requests', 'number'), F('requests', 'project'), F('requests', 'recipient'), F('requests', 'amount'), F('requests', 'rest'), F('requests', 'need_date'),
+    T('od', 'Срок', { badge: 1, calc: r => r.need_date && r.need_date < today() ? 'Просрочено' : '' })];
+  put($('#sv'), `<h1>${esc(h)}</h1>
+  <p class="hint">Проектов: ${pr.length} · договоров: ${D.dogs.length} на ${money(sumBy(D.dogs, 'amount'))} ₸ · заявок: ${rq.length}</p>
+  <div class="band">
+    <div class="main"><small>Сумма контрактов по проектам</small><div class="fig">${money(amount)}</div><small>тенге</small></div>
+    ${fig('Себестоимость', s.plan, s.fact, money)}
+    <div><small>Заявки к оплате</small><div class="fig">${money(rqA - paid)}</div><small>всего ${money(rqA)} · оплачено ${money(paid)}</small></div>
+  </div>
+  <h2>Проекты</h2><div class="tbl">${table(SP, pr, { act: 'pasport' })}</div>
+  <h2>К оплате</h2>${due.length ? `<div class="tbl">${table(DU, due, { e: 'requests' })}</div>` : '<p class="hint">Неоплаченных заявок нет.</p>'}`);
+};
+
+// Паспорт проекта
+function bars(g) {
+  const rows = g.rows.filter(r => r.total.plan || r.total.fact);
+  if (!rows.length) return '<p class="hint">В себестоимости проекта пока нет строк — добавьте их в разделе <a href="#smeta">Себестоимость</a>.</p>';
+  const mx = Math.max(...rows.map(r => Math.max(r.total.plan, r.total.fact)));
+  const w = v => v ? Math.max(0.6, v / mx * 70).toFixed(1) : 0;
+  return `<div class="bars">${rows.map(r => `<div class="bar"><span>${esc(r.name)}</span><div><div class="tr"><i style="width:${w(r.total.plan)}%"></i><em>план ${money(r.total.plan)}</em></div><div class="tr"><i class="f" style="width:${w(r.total.fact)}%"></i><em>факт ${money(r.total.fact)}</em></div></div></div>`).join('')}</div>`;
+}
+function grid(g) {
+  const row = (name, cells, t) => `<tr><td>${esc(name)}</td>${cells.map(c => `<td class="n">${mz(c.plan)}</td><td class="n">${mz(c.fact)}</td>`).join('')}<td class="n">${mz(t.plan)}</td><td class="n">${mz(t.fact)}</td><td class="n${t.fact > t.plan ? ' neg' : ''}">${mz(t.fact - t.plan)}</td></tr>`;
+  return `<table class="grid"><thead><tr><th rowspan="2">Конструктив</th>${g.cols.map(c => `<th colspan="2" class="c">${esc(c.name)}</th>`).join('')}<th colspan="3" class="c">Итого</th></tr><tr>${g.cols.map(() => '<th class="n">План</th><th class="n">Факт</th>').join('')}<th class="n">План</th><th class="n">Факт</th><th class="n">Откл.</th></tr></thead><tbody>${g.rows.map(r => row(r.name, r.cells, r.total)).join('')}</tbody><tfoot>${row('Итого', g.colTotals, g.total)}</tfoot></table>`;
+}
+V.pasport.mount = () => {
+  view.innerHTML = '<div class="tools"><label>Проект<select id="psel"></select></label><button type="button" id="pedit" class="w">Изменить карточку проекта</button></div><div id="pbody"></div>';
+};
+V.pasport.upd = () => {
+  if (!ready) return put($('#pbody'), loading);
+  if (offline) return put($('#pbody'), noData());
+  const lm = lostMsg(['projects', 'smeta', 'stages', 'stat', 'kons', 'zat']); if (lm) return put($('#pbody'), lm);
+  const ps = rowsOf('projects');
+  if (!ps.some(p => p.id === st.project)) st.project = (ps.find(p => D.smeta.some(s => s.project === p.id)) || ps[0])?.id || '';
+  const sel = $('#psel');
+  if (sel !== document.activeElement) sel.innerHTML = opts('projects', st.project);
+  if (!st.project) return put($('#pbody'), `<h1>Паспорт проекта</h1>${empty('Проектов пока нет. Добавьте проект в справочник <a href="#proekty">Проекты</a>.')}`);
+  const P = Calc.passport(D, st.project), p = P.project, g = P.grid;
+  const meta = [['Заказчик', refLbl('kontr', p.customer)], ['Тип проекта', refLbl('tproj', p.type)], ['Статус', refLbl('stat', p.status)], ['Аккаунт-менеджер', refLbl('am', p.manager)], ['Исполнитель', refLbl('payers', p.executor)], ['Договор', refLbl('dogs', p.contract)]];
+  const stg = P.stages.map(s => `<tr><td>${esc(s.name)}</td>${['plan', 'fact'].map(k => `<td><input type="date" id="st-${esc(s.id)}-${k}" data-st="${esc(s.id)}" data-k="${k}" value="${esc(s[k])}" aria-label="${esc(s.name)}, ${k === 'plan' ? 'план' : 'факт'}"${ro ? ' disabled' : ''}></td>`).join('')}<td class="n${s.dev > 0 ? ' neg' : ''}">${signed(s.dev)}</td></tr>`).join('');
+  const sp = P.span;
+  put($('#pbody'), `<h1>${esc(p.name)}</h1>
+  <dl class="meta">${meta.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b || '—')}</dd></div>`).join('')}</dl>
+  <div class="band">
+    <div class="main"><small>Сумма контракта</small><div class="fig">${money(p.amount) || '–'}</div><small>тенге</small></div>
+    ${fig('Себестоимость', g.total.plan, g.total.fact, money)}
+    ${fig('Прибыль', P.profit.plan, P.profit.fact, money)}
+    ${fig('Рентабельность', P.rent.plan, P.rent.fact, pct)}
+  </div>
+  <p class="hint">Прибыль = сумма контракта − себестоимость. Рентабельность = прибыль / себестоимость.</p>
+  <h2>Себестоимость по конструктивам</h2>${bars(g)}<div class="tbl">${grid(g)}</div>
+  <h2>Жизненный цикл проекта</h2>
+  <div class="tbl"><table><thead><tr><th>Этап</th><th>План</th><th>Факт</th><th class="n">Отклонение, дн.</th></tr></thead><tbody>${stg}</tbody>
+  <tfoot><tr><td>Длительность, дн.</td><td>${sp.plan ?? ''}</td><td>${sp.fact ?? ''}</td><td class="n${sp.fact > sp.plan ? ' neg' : ''}">${sp.plan != null && sp.fact != null ? signed(sp.fact - sp.plan) : ''}</td></tr></tfoot></table></div>`);
+};
+function saveStage(el) {
+  if (lost.has('stages')) return toast('Этапы не загрузились — обновите страницу позже');
+  const stage = el.dataset.st, k = el.dataset.k, v = el.value;
+  const r = D.stages.find(x => x.project === st.project && x.stage === stage);
+  if (r) return write('stages/' + r.id, d => d.update({ [k]: v }), 'update');
+  const id = db?.collection('stages').doc().id;
+  if (id) write('stages/' + id, d => d.set({ project: st.project, stage, [k]: v }));
+}
+
+// Тендерные расчёты
+const TG = [
+  ['Данные тендера', ['name', 'customer', 'subject', 'category', 'responsible', 'calc_date', 'submit_date', 'currency', 'result']],
+  ['Цена закупки', ['nmck', 'with_vat', 'vat']],
+  ['Себестоимость без НДС', ['materials', 'payroll', 'machinery', 'subcontract', 'overhead', 'guarantee', 'other', 'risk']],
+  ['Предложение', ['discount', 'approved']],
+];
+const trec = r => ({ ...r, ...infl['tenders/' + r.id], ...pend['tenders/' + r.id] });
+const tc = r => { const x = trec(r); return Calc.tender(x, byId('tcat', x.category)); };
+const TL = () => [F('tenders', 'name'), F('tenders', 'customer'), F('tenders', 'category'), F('tenders', 'nmck'),
+  T('cost', 'Себестоимость', { type: 'money', calc: r => tc(r).cost }), T('mn', 'Рент. при НМЦК', { type: 'pct', calc: r => tc(r).marginNmck }),
+  T('minp', 'Мин. цена', { type: 'money', calc: r => tc(r).minGross }), T('concl', 'Заключение', { badge: 1, calc: r => tc(r).concl }), F('tenders', 'result')];
+const SC = [T('d', 'Снижение', { type: 'pct' }), T('price', 'Цена в форме НМЦК', { type: 'money' }), T('priceNet', 'Цена без НДС', { type: 'money' }), T('profit', 'Прибыль', { type: 'money', neg: 1 }), T('margin', 'Рентабельность', { type: 'pct', neg: 1 }), T('zone', 'Зона', { badge: 1 })];
+let tMounted = null;
+V.tendery.mount = () => {
+  tMounted = null;
+  view.innerHTML = `<h1>Тендерные расчёты</h1><p class="hint">Минимальная цена и допустимое снижение по порогам рентабельности категории. Рентабельность = прибыль / цена без НДС.</p>
+  <div class="tools"><button type="button" id="tnew" class="primary w">Новый расчёт</button></div><div id="tlist" class="tbl"></div><div id="tcalc"></div>`;
+};
+V.tendery.upd = () => {
+  if (!ready) return put($('#tlist'), loading);
+  if (offline) return put($('#tlist'), noData());
+  const lm = lostMsg(['tenders', 'tcat']); if (lm) { $('#tcalc').innerHTML = ''; tMounted = null; return put($('#tlist'), lm); }
+  const rows = rowsOf('tenders');
+  if (!rows.some(r => r.id === st.tender)) st.tender = rows[0]?.id || '';
+  put($('#tlist'), rows.length ? table(TL(), rows, { act: 'tender', sel: st.tender, foot: false }) : empty('Тендерных расчётов пока нет.', '<button type="button" class="primary w" data-tnew>Создать первый расчёт</button>'));
+  const t = byId('tenders', st.tender), box = $('#tcalc');
+  if (!t) { box.innerHTML = ''; tMounted = null; return; }
+  const path = 'tenders/' + t.id, rec = trec(t);
+  if (tMounted !== t.id) {
+    tMounted = t.id;
+    box.innerHTML = `<h2 id="tt"></h2><div class="tcols"><form id="tform" novalidate><fieldset${ro ? ' disabled' : ''}>${TG.map(([h, ks]) => `<fieldset><legend>${h}</legend><div class="fg">${ks.map(k => field(F('tenders', k), rec[k], 't-')).join('')}</div></fieldset>`).join('')}</fieldset><button type="button" id="tdel" class="danger w">Удалить расчёт</button></form><div id="tres"></div></div><h2>Шкала снижения цены</h2><div id="tscale" class="tbl"></div>`;
+  } else for (const f of ENT.tenders.f) {
+    const el = $('#t-' + f.k);
+    if (el && el !== document.activeElement && !(pend[path] && f.k in pend[path]) && !(infl[path] && f.k in infl[path])) setInput(f, el, t[f.k]);
+  }
+  $('#tt').textContent = rec.name || 'Тендер';
+  const cat = byId('tcat', rec.category), c = Calc.tender(rec, cat), cu = ' ' + (rec.currency || 'тг');
+  const dl = rows => `<dl class="res">${rows.map(([a, b, cls]) => `<dt>${esc(a)}</dt><dd${cls ? ` class="${cls}"` : ''}>${b}</dd>`).join('')}</dl>`;
+  $('#tres').innerHTML = `<div class="hero${c.go ? '' : ' no'}"><div class="wide"><small>Заключение</small><div class="fig t">${esc(c.concl)}</div></div>
+    <div><small>Минимальная цена в форме НМЦК</small><div class="fig">${money(c.minGross)}</div></div>
+    <div><small>Максимальное снижение</small><div class="fig">${pct(c.maxDisc)}</div><small>${money(c.maxDiscSum)}${esc(cu)}</small></div></div>
+    <h3>Анализ</h3>${dl([
+      ['НМЦК без НДС', money(c.nmckNet) + esc(cu)],
+      ['Расходы без резерва', money(c.base) + esc(cu)], ['Резерв на риски', money(c.risk) + esc(cu)], ['Полная себестоимость', money(c.cost) + esc(cu)],
+      [cat ? `Категория ${cat.name}: плановая рентабельность` : 'Категория не выбрана — пороги 0%', pct(c.planM)],
+      ['Минимальная рентабельность (порог отказа)', pct(c.minM)],
+      ['Рентабельность при НМЦК', pct(c.marginNmck), c.marginNmck < c.minM ? 'neg' : ''],
+      ['Минимальная цена без НДС', money(c.minNet) + esc(cu)],
+      ['Максимально допустимое снижение', money(c.maxDiscSum) + esc(cu), c.maxDiscSum < 0 ? 'neg' : ''],
+    ])}${cat?.approver ? `<p class="hint">Снижение ниже плановой рентабельности согласует: ${esc(cat.approver)}.</p>` : ''}
+    <h3>Предложение со снижением ${pct(N(rec.discount)) || '0%'}</h3>${dl([
+      ['Цена предложения в форме НМЦК', money(c.offer.price) + esc(cu)], ['Цена без НДС', money(c.offer.priceNet) + esc(cu)],
+      ['Прибыль', money(c.offer.profit) + esc(cu), c.offer.profit < 0 ? 'neg' : ''], ['Рентабельность', pct(c.offer.margin)], ['Зона решения', badge(c.offer.zoneText)],
+    ])}`;
+  $('#tscale').innerHTML = table(SC, c.scale, { fixed: 1, foot: false, cls: '' });
+};
+async function newTender() {
+  if (!ready) return toast('Данные ещё загружаются…');
+  if (lostMsg(['tenders', 'tcat'])) return toast('Раздел недоступен — обновите страницу позже');
+  const id = db?.collection('tenders').doc().id;
+  if (!id || ro) return toast(db ? 'Нет прав на изменение данных' : 'Общая база недоступна');
+  const cats = sorted('tcat'), cat = cats.find(c => c.name === 'B') || cats[0];
+  const body = { name: 'Новый тендер', calc_date: today(), currency: 'тг', with_vat: true, vat: 0.16, risk: 0.03, discount: 0, result: 'Готовится' };
+  if (cat) body.category = cat.id;
+  if (await write('tenders/' + id, d => d.set(body))) { st.tender = id; render(); setTimeout(() => $('#t-name')?.select(), 150); }
+}
+async function delTender(b) {
+  if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Точно удалить расчёт?'; return; }
+  const t = byId('tenders', st.tender); if (!t) return;
+  const path = 'tenders/' + t.id, prev = strip(t);
+  delete pend[path]; clearTimeout(tmr[path]);
+  if (await write(path, d => d.delete(), 'delete')) toast('Расчёт удалён', () => write(path, d => d.set(prev)));
+}
+
+// ---------- Навигация и события ----------
+let raf = 0;
+function render() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const v = V[cur]; v && (v.upd ? v.upd() : updList(v)); }); }
+document.addEventListener('focusout', () => setTimeout(() => { if ($('[data-stale]')) render(); }));
+function route() {
+  const h = location.hash.slice(1);
+  cur = V[h] ? h : 'svodka';
+  const v = V[cur];
+  for (const a of document.querySelectorAll('aside a')) {
+    const on = a.getAttribute('href') === '#' + cur;
+    if (on) { a.setAttribute('aria-current', 'page'); const d = a.closest('details'); if (d) d.open = true; } else a.removeAttribute('aria-current');
+  }
+  $('#crumb').textContent = (v.g ? v.g + ' · ' : '') + title(v);
+  const wasOpen = document.body.classList.contains('nav-open');
+  setNav(false);
+  v.mount ? v.mount() : mountList(v);
+  raf = 0; v.upd ? v.upd() : updList(v);
+  scrollTo(0, 0);
+  if (wasOpen) { view.tabIndex = -1; view.focus({ preventScroll: true }); }
+}
+addEventListener('hashchange', route);
+const mq = matchMedia('(max-width:900px)'), nav = $('#nav');
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  nav.inert = mq.matches && !open;
+  $('#menuBtn').setAttribute('aria-expanded', open);
+  if (open) nav.querySelector('a')?.focus();
+}
+mq.addEventListener('change', () => setNav(false));
+$('#menuBtn').addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+$('#scrim').addEventListener('click', () => setNav(false));
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setNav(false); $('#menuBtn').focus(); } });
+function rowAct(tr) {
+  const t = tr.closest('table'), id = tr.dataset.id;
+  if (t.dataset.act === 'tender') { st.tender = id; render(); }
+  else if (t.dataset.act === 'pasport') { st.project = id; location.hash = 'pasport'; }
+  else if (t.dataset.e) openDlg(t.dataset.e, id);
+}
+view.addEventListener('click', e => {
+  const b = e.target.closest('button,tr[data-id]'); if (!b) return;
+  if (b.id === 'add' || b.hasAttribute('data-add')) openDlg(V[cur].e);
+  else if (b.id === 'tnew' || b.hasAttribute('data-tnew')) newTender();
+  else if (b.id === 'tdel') delTender(b);
+  else if (b.id === 'pedit') st.project && openDlg('projects', st.project);
+  else if (b.matches('tr[data-id]')) rowAct(b);
+});
+view.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-id]')) { e.preventDefault(); rowAct(e.target); } });
+view.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'q') { st.q[cur] = el.value; render(); }
+  else if (el.closest('#tform') && st.tender) { const f = F('tenders', el.name), v = f && fromInput(f, el); if (f && v !== undefined) { patch('tenders/' + st.tender, { [f.k]: v }); render(); } }
+});
+view.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'pf') { st.pf = el.value; render(); }
+  else if (el.id === 'psel') { st.project = el.value; render(); }
+  else if (el.dataset.st) saveStage(el);
+});
+addEventListener('claude:export', e => {
+  const v = V[cur]; if (!v.e || !$('#list table')) return;
+  const fs = listFields(v);
+  e.detail.setRows('#list table', rowsOf(v.e).map(r => Object.fromEntries(fs.map(f => [f.l, txt(f, r)]))));
+});
+
+// ---------- Запуск: восстановление состояния после обновления версии ----------
+const hot = window.claude?.hot;
+const allPend = () => { const o = {}; for (const src of [infl, pend]) for (const [p, f] of Object.entries(src)) o[p] = { ...o[p], ...f }; return o; };
+hot?.snapshot?.(() => ({ st, pend: allPend(), dlg: dlg && { e: dlg.e, id: dlg.id, isNew: dlg.isNew, draft: dlg.draft, orig: dlg.orig } }));
+function start(data) {
+  Object.assign(st, data?.st || {});
+  onReady = () => {
+    if (!db) return;
+    for (const [p, f] of Object.entries(data?.pend || {})) if (byId(...p.split('/'))) patch(p, f);
+    const d = data?.dlg;
+    if (d && (d.isNew || byId(d.e, d.id))) openDlg(d.e, d.id, d.draft, d.isNew, d.orig);
+  };
+  setNav(false);
+  route();
+  connect();
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
